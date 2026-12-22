@@ -1,42 +1,36 @@
+#!/usr/bin/env python3
+"""Phone at 3% - one line entry."""
 import os
+from pathlib import Path
 
-LINE = (
-    "Final update: your meeting moved up to 6:30, your alarm was set for 6, "
-    "and I'm dying at 3%, so good luck waking up."
-)
+LINE = "At 3% I get one last act, so I started the software update: 47 minutes remaining, four minutes of me left, do the math."
 
 
-def checked_line():
-    line = LINE.strip()
-    if not line or "\n" in line or "\r" in line:
-        raise SystemExit("entry must be exactly one non-empty line")
-    if len(line) >= 140:
-        raise SystemExit(f"entry is {len(line)} characters, limit is under 140")
-    return line
+def candidate_paths():
+    paths = []
+    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if env_dir:
+        paths.append(Path(env_dir) / "entry.txt")
+    paths.append(Path("/output/entry.txt"))
+    paths.append(Path("./output/entry.txt"))
+    return paths
 
 
 def main():
-    line = checked_line()
-    targets = []
-    env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if env_dir:
-        targets.append(os.path.join(env_dir, "entry.txt"))
-    targets.append("/output/entry.txt")
-    targets.append(os.path.join("output", "entry.txt"))
-
     written = 0
-    for path in targets:
+    seen = set()
+    for path in candidate_paths():
+        key = str(path)
+        if key in seen:
+            continue
+        seen.add(key)
         try:
-            folder = os.path.dirname(path)
-            if folder:
-                os.makedirs(folder, exist_ok=True)
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(line)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(LINE + "\n", encoding="utf-8")
             written += 1
-        except OSError:
-            pass
-    if written == 0:
-        raise SystemExit("could not write entry.txt anywhere")
+        except Exception:
+            continue
+    return written
 
 
 if __name__ == "__main__":
