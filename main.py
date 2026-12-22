@@ -6,7 +6,17 @@ LINE = (
 )
 
 
+def checked_line():
+    line = LINE.strip()
+    if not line or "\n" in line or "\r" in line:
+        raise SystemExit("entry must be exactly one non-empty line")
+    if len(line) >= 140:
+        raise SystemExit(f"entry is {len(line)} characters, limit is under 140")
+    return line
+
+
 def main():
+    line = checked_line()
     targets = []
     env_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
     if env_dir:
@@ -21,7 +31,7 @@ def main():
             if folder:
                 os.makedirs(folder, exist_ok=True)
             with open(path, "w", encoding="utf-8") as handle:
-                handle.write(LINE)
+                handle.write(line)
             written += 1
         except OSError:
             pass
